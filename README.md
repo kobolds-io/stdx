@@ -1,4 +1,3 @@
-
 # Overview
 
 [![Latest Release](https://gitlab.com/kobolds-io/stdx/-/badges/release.svg)](https://gitlab.com/kobolds-io/stdx/-/releases)
@@ -42,10 +41,9 @@ In general people use this library for the `RingBuffer` and the `MemoryPool` dat
 ## Usage
 
 | zig version | stdx version |
-|-------------|--------------|
+| ----------- | ------------ |
 | 0.15.x      | 0.2.1        |
 | 0.16.0      | 0.3.0+       |
-
 
 Using `stdx` is just as simple as using any other `zig` dependency.
 
@@ -139,70 +137,79 @@ Example output
 ```plaintext
 --------------------------------------------------------
   Operating System: linux x86_64
-  CPU:              13th Gen Intel(R) Core(TM) i9-13900K
-  CPU Cores:        20
-  Total Memory:     15.231GiB
+  CPU:              AMD Ryzen AI 9 HX 370 w/ Radeon 890M
+  CPU Cores:        12
+  Total Memory:     30.620GiB
 --------------------------------------------------------
 
 |----------------------------|
 | BufferedChannel Benchmarks |
 |----------------------------|
-benchmark             runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark             runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 ----------------------------------------------------------------------------------------------------------------------------------
-send 10000 items      65535    6.758s         103.129us ± 56.977us  (94.173us ... 2.228ms)       97.916us   185.366us  305.859us  
-receive 10000 items   65535    5.483s         83.677us ± 46.198us   (78.25us ... 2.358ms)        81.354us   123.01us   153.525us  
+send 10000 items      65535    5.978s         91.23us ± 7.848us     (89.537us ... 768.6us)       90.78us    94.607us   100.619us
+receive 10000 items   65535    5.578s         85.129us ± 4.506us    (83.957us ... 296.235us)     84.869us   88.175us   90.56us
 
 |-------------------------|
 | EventEmitter Benchmarks |
 |-------------------------|
-benchmark                        runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark                        runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 ---------------------------------------------------------------------------------------------------------------------------------------------
-emit 1 listeners 10000 items     1        34.873us       34.873us ± 0ns        (34.873us ... 34.873us)      34.873us   34.873us   34.873us   
-emit 10 listeners 10000 items    1        127.325us      127.325us ± 0ns       (127.325us ... 127.325us)    127.325us  127.325us  127.325us  
-emit 100 listeners 10000 items   1        965.19us       965.19us ± 0ns        (965.19us ... 965.19us)      965.19us   965.19us   965.19us   
+emit 1 listeners 10000 items     1        45.406us       45.406us ± 0ns        (45.406us ... 45.406us)      45.406us   45.406us   45.406us
+emit 10 listeners 10000 items    1        131.196us      131.196us ± 0ns       (131.196us ... 131.196us)    131.196us  131.196us  131.196us
+emit 100 listeners 10000 items   1        1.093ms        1.093ms ± 0ns         (1.093ms ... 1.093ms)        1.093ms    1.093ms    1.093ms
+
+|-------------------------|
+| LoadBalancer Benchmarks |
+|-------------------------|
+benchmark                          runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
+-----------------------------------------------------------------------------------------------------------------------------------------------
+next 10000 items over 1000 items   65535    659.466ms      10.062us ± 280ns      (9.878us ... 36.068us)       10.049us   11.07us    11.542us
+addItem 1000 items                 1000     1.168s         1.168ms ± 17.055us    (1.144ms ... 1.561ms)        1.171ms    1.224ms    1.241ms
+removeItem 1000 items              1000     21.712ms       21.712us ± 374ns      (21.54us ... 29.184us)       21.691us   23.604us   24.096us
 
 |-----------------------|
 | MemoryPool Benchmarks |
 |-----------------------|
-benchmark                  runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark                  runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 ---------------------------------------------------------------------------------------------------------------------------------------
-create 10000 items         65535    7.338s         111.983us ± 222.903us (103.098us ... 56.148ms)     107.315us  188.812us  289.756us  
-unsafeCreate 10000 items   65535    2.46s          37.546us ± 26.152us   (31.679us ... 3.347ms)       36.152us   60.501us   81.959us   
+create 10000 items         65535    7.022s         107.149us ± 3.108us   (104.255us ... 737.412us)    107.742us  110.487us  111.809us
+unsafeCreate 10000 items   65535    2.459s         37.534us ± 1.04us     (36.669us ... 90.77us)       37.531us   40.486us   41.858us
 
 |-----------------------|
 | RingBuffer Benchmarks |
 |-----------------------|
-benchmark                 runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark                 runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 --------------------------------------------------------------------------------------------------------------------------------------
-prepend 10000 items       65535    2.19s          33.43us ± 20.94us     (31.61us ... 3.341ms)        32.695us   49.459us   66.142us   
-enqueue 10000 items       65535    2.052s         31.319us ± 15.602us   (29.77us ... 1.341ms)        30.534us   47.761us   62.658us   
-enqueueMany 10000 items   65535    2.108s         32.174us ± 16.592us   (30.505us ... 1.811ms)       31.274us   49.685us   68.702us   
-dequeue 10000 items       65535    2.128s         32.478us ± 19.812us   (30.902us ... 2.511ms)       31.53us    48.531us   68.012us   
-dequeueMany 10000 items   65535    2.121s         32.365us ± 21.093us   (30.145us ... 3.586ms)       31.481us   48.585us   63.087us   
-concatenate 10000 items   65535    2.221s         33.897us ± 17.985us   (31.19us ... 1.619ms)        33.091us   51.95us    71.648us   
-copy 10000 items          65535    2.185s         33.344us ± 16.53us    (30.254us ... 1.561ms)       32.928us   50.223us   67.278us   
-sort 10000 items          65535    32.111s        489.992us ± 196.468us (449.964us ... 40.18ms)      489.539us  725.412us  897.449us  
+prepend 10000 items       65535    1.61s          24.575us ± 494ns      (24.415us ... 61.705us)      24.526us   26.87us    27.432us
+enqueue 10000 items       65535    1.542s         23.535us ± 1.082us    (22.953us ... 85.17us)       23.464us   26.019us   26.9us
+enqueueMany 10000 items   65535    1.451s         22.149us ± 552ns      (21.981us ... 58.019us)      22.091us   24.336us   24.906us
+dequeue 10000 items       65535    1.46s          22.289us ± 443ns      (21.74us ... 49.844us)       22.452us   24.345us   24.937us
+dequeueMany 10000 items   65535    1.507s         23us ± 433ns          (22.823us ... 45.886us)      22.963us   25.157us   25.708us
+concatenate 10000 items   65535    1.859s         28.375us ± 1.323us    (27.131us ... 86.703us)      28.323us   30.417us   30.978us
+copy 10000 items          65535    1.822s         27.816us ± 486ns      (27.372us ... 51.537us)      27.762us   30.276us   30.838us
+sort 10000 items          65535    28.591s        436.275us ± 12.223us  (425.758us ... 1.289ms)      438.152us  450.224us  457.377us
 
 |-------------------|
 | Signal Benchmarks |
 |-------------------|
-benchmark                  runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark                  runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 ---------------------------------------------------------------------------------------------------------------------------------------
-send/receive 10000 items   65535    13.558s        206.891us ± 47.929us  (194.362us ... 4.781ms)      204.129us  327.755us  407.956us  
+send/receive 10000 items   65535    10.873s        165.915us ± 3.75us    (164.057us ... 503.764us)    166.122us  169.107us  169.938us
 
 |----------------------|
 | SPSCQueue Benchmarks |
 |----------------------|
-benchmark             runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark             runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 ----------------------------------------------------------------------------------------------------------------------------------
-enqueue 32768 items   65535    2.433s         37.132us ± 13.599us   (34.916us ... 1.296ms)       35.82us    61.574us   80.153us   
+enqueue 32768 items   65535    2.26s          34.49us ± 987ns       (33.062us ... 97.062us)      34.314us   38.482us   38.582us
 
 |------------------------------|
 | UnbufferedChannel Benchmarks |
 |------------------------------|
-benchmark                  runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995      
+benchmark                  runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 ---------------------------------------------------------------------------------------------------------------------------------------
-send/receive 10000 items   65535    23.242s        354.66us ± 56.14us    (334.546us ... 4.329ms)      355.011us  536.348us  627.56us   
+send/receive 10000 items   65535    22.984s        350.72us ± 7.35us     (346.8us ... 1.065ms)        351.388us  358.923us  364.042us
 ```
 
 ## Contributing
@@ -271,7 +278,6 @@ A `RingBuffer` is a data structure that is really useful for managing memory in 
 
 See [example](./examples/ring_buffer.zig) and [source](./src/ring_buffer.zig) for more information on usage.
 
-
 ### SPSCQueue
 
 > added v0.4.0 as `stdx.SPSCQueue`
@@ -295,3 +301,11 @@ See [example](./examples/memory_pool.zig) and [source](./src/memory_pool.zig) fo
 The `EventEmitter` is a tool for managing communications across callbacks. This is a very similar implementation to the nodejs event emitter class which is one of the fundemental building blocks for asynchronous events. The `EventEmitter` provides a simple(ish) api to register `Callback`s with appropriate `Context`s to be called when a specific `Event` is called.
 
 See [example](./examples/event_emitter.zig) and [source](./src/event_emitter.zig) for more information on usage.
+
+### LoadBalancer
+
+> added v0.5.0 as `stdx.LoadBalancer`
+
+The `LoadBalancer` is helpful for distributing work between possible resources. There are different strategies that can be implemented to handle this but for now there is only 1 strategy, round_robin. Round robin equally distributes a load between the available. It is a simple but effective strategy.
+
+See [example](./examples/load_balancer.zig) and [source](./src/load_balancer.zig) for more information on usage.

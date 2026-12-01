@@ -68,13 +68,14 @@ fn setupExamples(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.
     const example_names = [_][]const u8{
         "buffered_channel",
         "event_emitter",
+        "load_balancer",
         "managed_queue",
         "memory_pool",
         "mpmc_bus",
         "mpmc_queue",
         "ring_buffer",
-        "spsc_queue",
         "signal",
+        "spsc_queue",
         "unbuffered_channel",
         "unmanaged_queue",
     };
