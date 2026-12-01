@@ -15,6 +15,7 @@ test "prints system info" {
 comptime {
     _ = @import("buffered_channel.zig");
     _ = @import("event_emitter.zig");
+    _ = @import("load_balancer.zig");
     _ = @import("memory_pool.zig");
     _ = @import("ring_buffer.zig");
     _ = @import("signal.zig");
