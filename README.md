@@ -304,8 +304,8 @@ See [example](./examples/event_emitter.zig) and [source](./src/event_emitter.zig
 
 ### LoadBalancer
 
-> added v0.5.0 as `stdx.LoadBalancer`
+> [unreleased] added v0.5.0 as `stdx.LoadBalancer`
 
-The `LoadBalancer` is helpful for distributing work between possible resources. There are different strategies that can be implemented to handle this but for now there is only 1 strategy, round_robin. Round robin equally distributes a load between the available. It is a simple but effective strategy.
+The `LoadBalancer` is helpful for distributing work between possible resources. There are different strategies that can be implemented to handle this but for now there is only 1 strategy, round_robin. Round robin equally distributes a load between the available resources. It is a simple but effective strategy for ensuring one resource doesn't get overwhelmed.
 
 See [example](./examples/load_balancer.zig) and [source](./src/load_balancer.zig) for more information on usage.
