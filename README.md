@@ -37,6 +37,7 @@ In general people use this library for the `RingBuffer` and the `MemoryPool` dat
       1. [RingBuffer](#ringbuffer)
       1. [SPSCQueue](#spscqueue)
       1. [MemoryPool](#memorypool)
+      1. [LoadBalancer](#loadbalancer)
 
 ## Usage
 
