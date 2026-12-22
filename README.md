@@ -164,9 +164,9 @@ emit 100 listeners 10000 items   1        1.093ms        1.093ms ± 0ns         
 |-------------------------|
 benchmark                          runs     total time     time/run (avg ± σ)    (min ... max)                p75        p99        p995
 -----------------------------------------------------------------------------------------------------------------------------------------------
-next 10000 items over 1000 items   65535    659.466ms      10.062us ± 280ns      (9.878us ... 36.068us)       10.049us   11.07us    11.542us
-addItem 1000 items                 1000     1.168s         1.168ms ± 17.055us    (1.144ms ... 1.561ms)        1.171ms    1.224ms    1.241ms
-removeItem 1000 items              1000     21.712ms       21.712us ± 374ns      (21.54us ... 29.184us)       21.691us   23.604us   24.096us
+next 10000 items over 1000 items   65535    656.69ms       10.02us ± 734ns       (9.798us ... 67.526us)       9.979us    11.241us   12.203us
+addItem 1000 items                 1000     31.246ms       31.246us ± 431ns      (30.597us ... 40.125us)      31.359us   32.762us   33.102us
+removeItem 1000 items              1000     21.334ms       21.334us ± 637ns      (21.149us ... 38.131us)      21.31us    23.334us   24.346us
 
 |-----------------------|
 | MemoryPool Benchmarks |
