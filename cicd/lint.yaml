@@ -1,0 +1,13 @@
+.lint:
+  stage: lint
+  rules:
+    - if: '$CI_COMMIT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_OPEN_MERGE_REQUESTS || $CI_COMMIT_TAG != null'
+      when: never
+    - if: '$CI_COMMIT_REF_NAME != "main"'
+  allow_failure: true
+
+lint-stdx:
+  image: registry.gitlab.com/kobolds-io/stdx/zig-base-image:latest
+  extends: .lint
+  script:
+    - zig build lint -- --max-warnings 0

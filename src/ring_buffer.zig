@@ -3,8 +3,8 @@ const testing = std.testing;
 const assert = std.debug.assert;
 
 pub const RingBufferError = error{
-    BufferFull,
-};
+    InvalidCapacity,
+} || std.mem.Allocator.Error;
 
 /// A simple ring buffer implementation that uses a backing buffer to efficiently
 /// store and retrieve items in queue order. This version of the RingBuffer is
@@ -39,8 +39,8 @@ pub fn RingBuffer(comptime T: type) type {
         /// current number of items occupying slots
         count: usize,
 
-        pub fn initCapacity(allocator: std.mem.Allocator, capacity: usize) !Self {
-            if (capacity == 0) return error.InvalidCapacity;
+        pub fn initCapacity(allocator: std.mem.Allocator, capacity: usize) RingBufferError!Self {
+            if (capacity == 0) return RingBufferError.InvalidCapacity;
 
             const buffer = try allocator.alloc(T, capacity);
             errdefer allocator.free(buffer);
@@ -77,7 +77,7 @@ pub fn RingBuffer(comptime T: type) type {
         /// Prepend a single item at the `head` position of the ring buffer. If there
         /// is no available slot in the ring buffer `prepend` returns an error. Every
         /// prepended item increments the ring buffer `count`
-        pub fn prepend(self: *Self, allocator: std.mem.Allocator, value: T) !void {
+        pub fn prepend(self: *Self, allocator: std.mem.Allocator, value: T) RingBufferError!void {
             if (self.isFull()) {
                 const resize_step_target = @max(1, self.capacity) * 2;
                 try self.resize(allocator, resize_step_target);
@@ -99,7 +99,7 @@ pub fn RingBuffer(comptime T: type) type {
         /// Enqueue a single item at the `tail` position of the ring buffer. If there
         /// is no available slot in the ring buffer `enqueue` returns an error. Every
         /// enqueued item increments the ring buffer `count`.
-        pub fn enqueue(self: *Self, allocator: std.mem.Allocator, value: T) !void {
+        pub fn enqueue(self: *Self, allocator: std.mem.Allocator, value: T) RingBufferError!void {
             if (self.isFull()) {
                 const resize_step_target = @max(1, self.capacity) * 2;
                 try self.resize(allocator, resize_step_target);
@@ -135,7 +135,7 @@ pub fn RingBuffer(comptime T: type) type {
         /// slice exeeds the available slots in the ring buffer, then only the maximum
         /// items will be added without exceeding the capacity of the ring buffer.
         /// `enqueueMany` returns the number of items inserted into the ring buffer.
-        pub fn enqueueSlice(self: *Self, allocator: std.mem.Allocator, values: []const T) !void {
+        pub fn enqueueSlice(self: *Self, allocator: std.mem.Allocator, values: []const T) RingBufferError!void {
             if (self.count + values.len > self.capacity) {
                 // capacity required to accomodate all values
                 const diff = values.len + self.count;
@@ -184,7 +184,7 @@ pub fn RingBuffer(comptime T: type) type {
         /// This method appends all elements from the `other` ring buffer into `self`,
         /// preserving the order of items as they appeared in `other`.
         /// The operation is destructive to `other`
-        pub fn concatenate(self: *Self, allocator: std.mem.Allocator, other: *Self) !usize {
+        pub fn concatenate(self: *Self, allocator: std.mem.Allocator, other: *Self) RingBufferError!usize {
             if (self.count + other.count > self.capacity) {
                 // capacity required to accomodate all values
                 const diff = other.count + self.count;
@@ -246,7 +246,7 @@ pub fn RingBuffer(comptime T: type) type {
         /// preserving both the order of the items as they appeared in `other` as well
         /// and the contents of `other`.
         /// This operation is not destructive to `other`
-        pub fn copy(self: *Self, allocator: std.mem.Allocator, other: *Self) !usize {
+        pub fn copy(self: *Self, allocator: std.mem.Allocator, other: *Self) RingBufferError!usize {
             if (self.count + other.count > self.capacity) {
                 // capacity required to accomodate all values
                 const diff = other.count + self.count;
@@ -299,9 +299,9 @@ pub fn RingBuffer(comptime T: type) type {
             if (num_to_copy == 0) return 0;
 
             // Copy items from self to each other
-            var i: usize = 0;
-            while (i < num_to_copy) : (i += 1) {
-                const index = (self.head + i) % self.capacity;
+            var iter: usize = 0;
+            while (iter < num_to_copy) : (iter += 1) {
+                const index = (self.head + iter) % self.capacity;
                 const value = self.buffer[index];
 
                 for (others) |other| {
@@ -343,9 +343,9 @@ pub fn RingBuffer(comptime T: type) type {
             if (max_copy == 0) return 0;
 
             // Copy items from self to each other
-            var i: usize = 0;
-            while (i < max_copy) : (i += 1) {
-                const index = (self.head + i) % self.capacity;
+            var iter: usize = 0;
+            while (iter < max_copy) : (iter += 1) {
+                const index = (self.head + iter) % self.capacity;
                 const value = self.buffer[index];
 
                 for (others) |other| {
@@ -439,12 +439,12 @@ pub fn RingBuffer(comptime T: type) type {
         /// Resize the ring buffer to a new capacity. This operation invalidates any reference
         /// the the ring_buffer.buffer as a new buffer is created in its place. `new_capacity`
         /// must be greater than 0
-        pub fn resize(self: *Self, allocator: std.mem.Allocator, new_capacity: usize) !void {
-            if (new_capacity == 0) return error.InvalidCapacity;
+        pub fn resize(self: *Self, allocator: std.mem.Allocator, new_capacity: usize) RingBufferError!void {
+            if (new_capacity == 0) return RingBufferError.InvalidCapacity;
 
             // Don't allow shrink that would truncate existing data
             if (self.count > new_capacity)
-                return error.OutOfMemory;
+                return RingBufferError.OutOfMemory;
 
             // reorder data where head is 0 and tail is self.count
             self.linearize();
@@ -560,7 +560,7 @@ test "prepend" {
     try ring_buffer.prepend(allocator, test_value);
 
     try testing.expectEqual(true, ring_buffer.isFull());
-    try testing.expectError(error.OutOfMemory, ring_buffer.prepend(allocator, test_value));
+    try testing.expectError(RingBufferError.OutOfMemory, ring_buffer.prepend(allocator, test_value));
 }
 
 test "enqueue" {
@@ -583,7 +583,7 @@ test "enqueue" {
     ring_buffer.fill(33);
 
     try testing.expectEqual(true, ring_buffer.isFull());
-    try testing.expectError(error.OutOfMemory, ring_buffer.enqueue(allocator, test_value));
+    try testing.expectError(RingBufferError.OutOfMemory, ring_buffer.enqueue(allocator, test_value));
 }
 
 test "dequeue" {
@@ -650,25 +650,25 @@ test "dequeueSlice" {
 
 test "concatenate" {
     const allocator = std.testing.allocator;
-    var a = try RingBuffer(usize).initCapacity(allocator, 10);
-    defer a.deinit(allocator);
+    var buf_1 = try RingBuffer(usize).initCapacity(allocator, 10);
+    defer buf_1.deinit(allocator);
 
-    var b = try RingBuffer(usize).initCapacity(allocator, 5);
-    defer b.deinit(allocator);
+    var buf_2 = try RingBuffer(usize).initCapacity(allocator, 5);
+    defer buf_2.deinit(allocator);
 
-    try a.enqueueSlice(allocator, &.{ 1, 2, 3 });
-    try b.enqueueSlice(allocator, &.{ 4, 5 });
+    try buf_1.enqueueSlice(allocator, &.{ 1, 2, 3 });
+    try buf_2.enqueueSlice(allocator, &.{ 4, 5 });
 
-    const expected_items_concatenated = b.count;
-    const items_concatenated = try a.concatenate(allocator, &b);
+    const expected_items_concatenated = buf_2.count;
+    const items_concatenated = try buf_1.concatenate(allocator, &buf_2);
     try testing.expectEqual(expected_items_concatenated, items_concatenated);
 
-    try testing.expectEqual(@as(usize, 5), a.count);
-    try testing.expectEqual(@as(usize, 0), b.count);
+    try testing.expectEqual(@as(usize, 5), buf_1.count);
+    try testing.expectEqual(@as(usize, 0), buf_2.count);
 
     var buf: [5]usize = undefined;
-    const n = a.dequeueSlice(&buf);
-    try testing.expectEqualSlices(usize, &.{ 1, 2, 3, 4, 5 }, buf[0..n]);
+    const items_n = buf_1.dequeueSlice(&buf);
+    try testing.expectEqualSlices(usize, &.{ 1, 2, 3, 4, 5 }, buf[0..items_n]);
 }
 
 test "copy preserves other and copies all values in order" {
@@ -689,10 +689,10 @@ test "copy preserves other and copies all values in order" {
     try testing.expectEqual(true, dest.isEmpty());
 
     // Perform the copy
-    const n = try dest.copy(allocator, &src);
+    const bytes = try dest.copy(allocator, &src);
 
     // ensure that the dest.count increased by n
-    try testing.expectEqual(n, dest.count);
+    try testing.expectEqual(bytes, dest.count);
 
     // Ensure source is unchanged after copy
     try testing.expectEqual(@as(usize, values.len), src.count);
@@ -731,7 +731,7 @@ test "copy fails when not enough space in destination" {
     src.fill(7);
 
     // Try copying into a smaller destination
-    try testing.expectError(error.OutOfMemory, dest.copy(dest_allocator, &src));
+    try testing.expectError(RingBufferError.OutOfMemory, dest.copy(dest_allocator, &src));
 
     // Destination should still be empty
     try testing.expectEqual(true, dest.isEmpty());
@@ -782,7 +782,7 @@ test "peeking" {
 }
 
 test "sorting" {
-    const run_test = struct {
+    const runTest = struct {
         fn testIntComparator(_: void, left: u8, right: u8) bool {
             return left < right;
         }
@@ -795,7 +795,9 @@ test "sorting" {
             return left.data < right.data;
         }
 
-        pub fn runner() !void {
+        const RunnerError = RingBufferError || error{TestExpectedEqual};
+
+        pub fn runner() RunnerError!void {
             const allocator = testing.allocator;
 
             var ring_buffer_1 = try RingBuffer(u8).initCapacity(allocator, 3);
@@ -839,7 +841,7 @@ test "sorting" {
         }
     }.runner;
 
-    try run_test();
+    try runTest();
 }
 
 test "resizing" {
@@ -862,7 +864,7 @@ test "resizing" {
 
     // try to resize to a smaller capacity
     try testing.expectEqual(3, ring_buffer.capacity);
-    try testing.expectError(error.OutOfMemory, ring_buffer.resize(allocator, 2));
+    try testing.expectError(RingBufferError.OutOfMemory, ring_buffer.resize(allocator, 2));
 
     // dequeue/requeue to shuffle guts
     _ = ring_buffer.dequeue();
@@ -955,8 +957,8 @@ test "resize when capacity is zero grows correctly" {
     try testing.expectEqual(ring_buffer_2.count, 0);
     try testing.expectEqual(ring_buffer_2.capacity, 0);
 
-    const s = [1]u8{'a'};
-    try ring_buffer_2.enqueueSlice(allocator, &s);
+    const str_slice = [1]u8{'a'};
+    try ring_buffer_2.enqueueSlice(allocator, &str_slice);
 
     try testing.expectEqual(ring_buffer_2.count, 1);
     try testing.expectEqual(ring_buffer_2.capacity, 2);

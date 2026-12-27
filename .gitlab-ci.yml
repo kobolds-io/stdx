@@ -1,7 +1,13 @@
+default:
+  tags:
+    - farm-1
+
 stages:
   - test
+  - lint
   - build
 
 include:
   - local: "/cicd/test.yaml"
+  - local: "/cicd/lint.yaml"
   - local: "/cicd/build.yaml"
