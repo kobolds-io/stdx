@@ -8,6 +8,6 @@
 
 lint-stdx:
   image: registry.gitlab.com/kobolds-io/stdx/zig-base-image:latest
-  extends: .test
+  extends: .lint
   script:
     - zig build lint -- --max-warnings 0
