@@ -8,6 +8,10 @@
             .url = "https://github.com/hendriknielaender/zBench/archive/v0.13.0.tar.gz",
             .hash = "zbench-0.13.0-YTdc7xVBAQCCMC-IdLLuotBeiNNNm8k9Pi2V4VYqrwfI",
         },
+        .zlinter = .{
+            .url = "git+https://github.com/kurtwagner/zlinter?ref=0.16.x#a29087fa18474f64faa2cf1dcbc12b15b507b762",
+            .hash = "zlinter-0.0.1-OjQ08ZZTDABnKR5Gt_L0m9KYrYVHz8VS3FWc4xDoF5z0",
+        },
     },
     .paths = .{
         "build.zig",

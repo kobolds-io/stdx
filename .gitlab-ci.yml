@@ -1,7 +1,9 @@
 stages:
   - test
   - build
+  - lint
 
 include:
   - local: "/cicd/test.yaml"
   - local: "/cicd/build.yaml"
+  - local: "/cicd/lint.yaml"
