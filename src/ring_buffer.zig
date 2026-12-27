@@ -299,9 +299,9 @@ pub fn RingBuffer(comptime T: type) type {
             if (num_to_copy == 0) return 0;
 
             // Copy items from self to each other
-            var i: usize = 0;
-            while (i < num_to_copy) : (i += 1) {
-                const index = (self.head + i) % self.capacity;
+            var iter: usize = 0;
+            while (iter < num_to_copy) : (iter += 1) {
+                const index = (self.head + iter) % self.capacity;
                 const value = self.buffer[index];
 
                 for (others) |other| {
@@ -343,9 +343,9 @@ pub fn RingBuffer(comptime T: type) type {
             if (max_copy == 0) return 0;
 
             // Copy items from self to each other
-            var i: usize = 0;
-            while (i < max_copy) : (i += 1) {
-                const index = (self.head + i) % self.capacity;
+            var iter: usize = 0;
+            while (iter < max_copy) : (iter += 1) {
+                const index = (self.head + iter) % self.capacity;
                 const value = self.buffer[index];
 
                 for (others) |other| {
@@ -650,25 +650,25 @@ test "dequeueSlice" {
 
 test "concatenate" {
     const allocator = std.testing.allocator;
-    var a = try RingBuffer(usize).initCapacity(allocator, 10);
-    defer a.deinit(allocator);
+    var buf_1 = try RingBuffer(usize).initCapacity(allocator, 10);
+    defer buf_1.deinit(allocator);
 
-    var b = try RingBuffer(usize).initCapacity(allocator, 5);
-    defer b.deinit(allocator);
+    var buf_2 = try RingBuffer(usize).initCapacity(allocator, 5);
+    defer buf_2.deinit(allocator);
 
-    try a.enqueueSlice(allocator, &.{ 1, 2, 3 });
-    try b.enqueueSlice(allocator, &.{ 4, 5 });
+    try buf_1.enqueueSlice(allocator, &.{ 1, 2, 3 });
+    try buf_2.enqueueSlice(allocator, &.{ 4, 5 });
 
-    const expected_items_concatenated = b.count;
-    const items_concatenated = try a.concatenate(allocator, &b);
+    const expected_items_concatenated = buf_2.count;
+    const items_concatenated = try buf_1.concatenate(allocator, &buf_2);
     try testing.expectEqual(expected_items_concatenated, items_concatenated);
 
-    try testing.expectEqual(@as(usize, 5), a.count);
-    try testing.expectEqual(@as(usize, 0), b.count);
+    try testing.expectEqual(@as(usize, 5), buf_1.count);
+    try testing.expectEqual(@as(usize, 0), buf_2.count);
 
     var buf: [5]usize = undefined;
-    const n = a.dequeueSlice(&buf);
-    try testing.expectEqualSlices(usize, &.{ 1, 2, 3, 4, 5 }, buf[0..n]);
+    const items_n = buf_1.dequeueSlice(&buf);
+    try testing.expectEqualSlices(usize, &.{ 1, 2, 3, 4, 5 }, buf[0..items_n]);
 }
 
 test "copy preserves other and copies all values in order" {
@@ -689,10 +689,10 @@ test "copy preserves other and copies all values in order" {
     try testing.expectEqual(true, dest.isEmpty());
 
     // Perform the copy
-    const n = try dest.copy(allocator, &src);
+    const bytes = try dest.copy(allocator, &src);
 
     // ensure that the dest.count increased by n
-    try testing.expectEqual(n, dest.count);
+    try testing.expectEqual(bytes, dest.count);
 
     // Ensure source is unchanged after copy
     try testing.expectEqual(@as(usize, values.len), src.count);
@@ -782,7 +782,7 @@ test "peeking" {
 }
 
 test "sorting" {
-    const run_test = struct {
+    const runTest = struct {
         fn testIntComparator(_: void, left: u8, right: u8) bool {
             return left < right;
         }
@@ -795,7 +795,9 @@ test "sorting" {
             return left.data < right.data;
         }
 
-        pub fn runner() !void {
+        const RunnerError = RingBufferError || error{TestExpectedEqual};
+
+        pub fn runner() RunnerError!void {
             const allocator = testing.allocator;
 
             var ring_buffer_1 = try RingBuffer(u8).initCapacity(allocator, 3);
@@ -839,7 +841,7 @@ test "sorting" {
         }
     }.runner;
 
-    try run_test();
+    try runTest();
 }
 
 test "resizing" {
@@ -955,8 +957,8 @@ test "resize when capacity is zero grows correctly" {
     try testing.expectEqual(ring_buffer_2.count, 0);
     try testing.expectEqual(ring_buffer_2.capacity, 0);
 
-    const s = [1]u8{'a'};
-    try ring_buffer_2.enqueueSlice(allocator, &s);
+    const str_slice = [1]u8{'a'};
+    try ring_buffer_2.enqueueSlice(allocator, &str_slice);
 
     try testing.expectEqual(ring_buffer_2.count, 1);
     try testing.expectEqual(ring_buffer_2.capacity, 2);
